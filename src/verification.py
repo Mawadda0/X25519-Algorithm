@@ -1,0 +1,1 @@
+# def verify_shared_secrets(alice_secret: bytes, bob_secret: bytes) -> bool:
