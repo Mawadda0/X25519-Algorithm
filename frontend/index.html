@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080b12">
+    <title>CIPHER — X25519 Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+    <div class="grid-overlay"></div>
+
+    <!-- LANDING PAGE -->
+    <main id="landing" class="landing-page">
+
+        <nav class="top-nav">
+            <a class="brand" href="#">
+                <span class="brand-symbol">C</span>
+                <span>CIPHER<span class="brand-dot">.</span></span>
+            </a>
+
+            <div class="nav-center">
+                <span class="nav-indicator"></span>
+                CRYPTOGRAPHY LAB / 001
+            </div>
+
+            <a href="#about" class="nav-link">ABOUT THE PROJECT ↗</a>
+        </nav>
+
+        <section class="hero">
+
+            <div class="hero-copy">
+                <div class="eyebrow">
+                    <span class="live-dot"></span>
+                    INTERACTIVE CRYPTOGRAPHY EXPERIENCE
+                </div>
+
+                <h1>
+                    Secrets are<br>
+                    <span class="gradient-text">never shared.</span><br>
+                    They are computed.
+                </h1>
+
+                <p class="hero-description">
+                    Explore the mathematics behind secure key exchange.
+                    Watch two parties establish the same secret without
+                    ever transmitting it.
+                </p>
+
+                <div class="hero-actions">
+                    <button id="startLabBtn" class="primary-btn">
+                        <span>ENTER THE LAB</span>
+                        <span class="btn-arrow">↗</span>
+                    </button>
+
+                    <a href="#about" class="secondary-link">
+                        DISCOVER X25519 <span>↓</span>
+                    </a>
+                </div>
+
+                <div class="hero-meta">
+                    <div>
+                        <span class="meta-value">255</span>
+                        <span class="meta-label">BIT CURVE</span>
+                    </div>
+                    <div class="meta-divider"></div>
+                    <div>
+                        <span class="meta-value">ECDH</span>
+                        <span class="meta-label">KEY AGREEMENT</span>
+                    </div>
+                    <div class="meta-divider"></div>
+                    <div>
+                        <span class="meta-value">RFC 7748</span>
+                        <span class="meta-label">STANDARD</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <div class="visual-label label-top">
+                    <span class="live-dot"></span>
+                    SECURE CHANNEL SIMULATION
+                </div>
+
+                <div class="orbit orbit-outer"></div>
+                <div class="orbit orbit-middle"></div>
+                <div class="orbit orbit-inner"></div>
+
+                <div class="visual-core">
+                    <div class="core-ring"></div>
+                    <div class="core-icon">⌘</div>
+                    <span class="core-caption">X25519</span>
+                </div>
+
+                <div class="node node-alice">
+                    <div class="node-icon">A</div>
+                    <span class="node-name">ALICE</span>
+                    <span class="node-status">PARTY 01</span>
+                </div>
+
+                <div class="node node-bob">
+                    <div class="node-icon">B</div>
+                    <span class="node-name">BOB</span>
+                    <span class="node-status">PARTY 02</span>
+                </div>
+
+                <div class="orbit-particle particle-one"></div>
+                <div class="orbit-particle particle-two"></div>
+                <div class="orbit-particle particle-three"></div>
+
+                <div class="visual-label label-bottom">
+                    <span class="signal-bars">▂ ▄ ▆</span>
+                    SHARED SECRET / NOT TRANSMITTED
+                </div>
+            </div>
+
+        </section>
+
+        <section id="about" class="landing-bottom">
+            <span>01 / UNDERSTAND</span>
+            <span>02 / EXCHANGE</span>
+            <span>03 / COMPUTE</span>
+            <span>04 / VERIFY</span>
+            <span class="bottom-note">BUILT TO MAKE CRYPTOGRAPHY VISIBLE.</span>
+        </section>
+
+    </main>
+
+
+    <!-- LAB APPLICATION -->
+    <main id="lab" class="lab-app hidden">
+
+        <aside class="sidebar">
+
+            <a class="brand sidebar-brand" href="#" id="homeBtn">
+                <span class="brand-symbol">C</span>
+                <span>CIPHER<span class="brand-dot">.</span></span>
+            </a>
+
+            <div class="sidebar-label">WORKSPACE</div>
+
+            <nav class="side-nav">
+                <button class="side-link active" data-section="overview" title="Overview">
+                    <span class="side-icon">◈</span>
+                    Overview
+                    <span class="side-number">01</span>
+                </button>
+
+                <button class="side-link" data-section="keygen" title="Key Generation">
+                    <span class="side-icon">⌘</span>
+                    Key Generation
+                    <span class="side-number">02</span>
+                </button>
+
+                <button class="side-link" data-section="exchange" title="Key Exchange">
+                    <span class="side-icon">⇄</span>
+                    Key Exchange
+                    <span class="side-number">03</span>
+                </button>
+
+                <button class="side-link" data-section="shared" title="Shared Secret">
+                    <span class="side-icon">◇</span>
+                    Shared Secret
+                    <span class="side-number">04</span>
+                </button>
+
+                <button class="side-link" data-section="security" title="Key Derivation">
+                    <span class="side-icon">⬡</span>
+                    Key Derivation
+                    <span class="side-number">05</span>
+                </button>
+
+                <button class="side-link" data-section="encryption" title="Encryption">
+                    <span class="side-icon">▣</span>
+                    Encryption
+                    <span class="side-number">06</span>
+                </button>
+
+                <button class="side-link" data-section="simulation" title="MITM Simulation">
+                    <span class="side-icon">◎</span>
+                    MITM Simulation
+                    <span class="side-number">07</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-status">
+                    <span class="live-dot"></span>
+                    <div>
+                        <strong>LAB ENVIRONMENT</strong>
+                        <small>FRONTEND PREVIEW</small>
+                    </div>
+                </div>
+
+                <div class="sidebar-version">
+                    CIPHER LAB <span>v1.0.0</span>
+                </div>
+            </div>
+
+        </aside>
+
+
+        <section class="lab-content">
+
+            <header class="lab-header">
+                <div>
+                    <div class="breadcrumb">CIPHER LAB <span>/</span> WORKSPACE</div>
+                    <h2>Key Exchange <span class="heading-muted">/ Overview</span></h2>
+                </div>
+
+                <div class="header-right">
+                    <div class="connection-status">
+                        <span class="live-dot"></span>
+                        LOCAL PREVIEW
+                    </div>
+                    <button class="icon-btn" title="Notifications">♧</button>
+                    <div class="user-avatar">X</div>
+                </div>
+            </header>
+
+
+            <div class="workspace">
+                <div id="overviewContent">
+
+                    <div class="workspace-heading">
+                        <div>
+                            <div class="eyebrow">PROTOCOL VISUALIZATION / X25519</div>
+                            <h1>Two parties.<br><span class="gradient-text">One shared secret.</span></h1>
+                            <p>Explore how Alice and Bob establish a common secret over an insecure channel.</p>
+                        </div>
+
+                        <div class="mode-switch">
+                            <button class="mode-btn active" data-mode="interactive">
+                                <span>◉</span> Interactive
+                            </button>
+                            <button class="mode-btn" data-mode="presentation">
+                                <span>▷</span> Presentation
+                            </button>
+                        </div>
+                    </div>
+
+
+                    <section class="protocol-card">
+                        <div class="card-topline">
+                            <span>01 — KEY EXCHANGE PROTOCOL</span>
+                            <span class="protocol-tag">X25519 / ECDH</span>
+                        </div>
+
+                        <div class="exchange-stage">
+
+                            <div class="party-card">
+                                <div class="party-top">
+                                    <div class="party-avatar alice-avatar">A</div>
+                                    <div>
+                                        <h3>Alice</h3>
+                                        <span>PARTY 01 / INITIATOR</span>
+                                    </div>
+                                    <span class="party-indicator"></span>
+                                </div>
+
+                                <div class="key-row">
+                                    <span>PRIVATE KEY</span>
+                                    <span class="key-state">● LOCAL</span>
+                                </div>
+                                <div class="key-value private-value">Not generated yet</div>
+
+                                <div class="key-row">
+                                    <span>PUBLIC KEY</span>
+                                    <span class="key-state">○ PENDING</span>
+                                </div>
+                                <div class="key-value public-value">Waiting for generation...</div>
+
+                                <button class="outline-btn" data-action="keygen">
+                                    GENERATE KEY PAIR <span>↗</span>
+                                </button>
+                            </div>
+
+
+                            <div class="exchange-middle">
+                                <div class="channel-label">
+                                    <span class="channel-dot"></span>
+                                    PUBLIC CHANNEL
+                                </div>
+
+                                <div class="channel-line">
+                                    <span class="flow-particle"></span>
+                                    <span class="flow-particle delay"></span>
+                                </div>
+
+                                <div class="exchange-symbol">⇄</div>
+
+                                <div class="channel-caption">
+                                    PUBLIC KEYS<br>CAN BE SHARED
+                                </div>
+                            </div>
+
+
+                            <div class="party-card">
+                                <div class="party-top">
+                                    <div class="party-avatar bob-avatar">B</div>
+                                    <div>
+                                        <h3>Bob</h3>
+                                        <span>PARTY 02 / RESPONDER</span>
+                                    </div>
+                                    <span class="party-indicator"></span>
+                                </div>
+
+                                <div class="key-row">
+                                    <span>PRIVATE KEY</span>
+                                    <span class="key-state">● LOCAL</span>
+                                </div>
+                                <div class="key-value private-value">Not generated yet</div>
+
+                                <div class="key-row">
+                                    <span>PUBLIC KEY</span>
+                                    <span class="key-state">○ PENDING</span>
+                                </div>
+                                <div class="key-value public-value">Waiting for generation...</div>
+
+                                <button class="outline-btn" data-action="keygen">
+                                    GENERATE KEY PAIR <span>↗</span>
+                                </button>
+                            </div>
+
+                        </div>
+
+
+                        <div class="protocol-footer">
+                            <div class="footer-note">
+                                <span class="info-icon">i</span>
+                                Private keys never leave their owner's device.
+                            </div>
+                            <button class="primary-btn small-btn" data-action="next">
+                                CONTINUE TO EXCHANGE <span>→</span>
+                            </button>
+                        </div>
+
+                    </section>
+
+
+                    <section class="lower-grid">
+
+                        <div class="progress-card">
+                            <div class="section-heading">
+                                <div>
+                                    <span class="eyebrow">PROTOCOL JOURNEY</span>
+                                    <h3>Exchange progress</h3>
+                                </div>
+                                <span class="progress-count">01 <span>/ 05</span></span>
+                            </div>
+
+                            <div class="progress-track">
+                                <div class="progress-fill"></div>
+                            </div>
+
+                            <div class="step-list">
+                                <div class="step-item current">
+                                    <span class="step-dot"></span>
+                                    <div><strong>Key Generation</strong><small>Create private and public keys</small></div>
+                                    <span class="step-state">CURRENT</span>
+                                </div>
+                                <div class="step-item">
+                                    <span class="step-dot"></span>
+                                    <div><strong>Public Key Exchange</strong><small>Exchange public keys</small></div>
+                                </div>
+                                <div class="step-item">
+                                    <span class="step-dot"></span>
+                                    <div><strong>Shared Secret</strong><small>Compute the common secret</small></div>
+                                </div>
+                                <div class="step-item">
+                                    <span class="step-dot"></span>
+                                    <div><strong>Key Derivation</strong><small>Derive a usable encryption key</small></div>
+                                </div>
+                                <div class="step-item">
+                                    <span class="step-dot"></span>
+                                    <div><strong>Secure Communication</strong><small>Encrypt and decrypt a message</small></div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="insight-card">
+                            <div class="insight-icon">✳</div>
+                            <span class="eyebrow">THE CORE IDEA</span>
+                            <h3>Same result.<br><span class="gradient-text">Different paths.</span></h3>
+                            <p>Alice and Bob use different private keys and exchanged public keys to independently compute the same shared secret.</p>
+                            <div class="math-preview">
+                                <span> Alice: a × B</span>
+                                <span>Bob: b × A</span>
+                                <span class="math-result">= SAME SECRET</span>
+                            </div>
+                        </div>
+
+                    </section>
+
+
+                    <div class="workspace-bottom">
+                        <span>SECURE KEY AGREEMENT / CURVE25519</span>
+                        <span>BUILT FOR LEARNING <span class="bottom-star">✳</span></span>
+                    </div>
+
+                </div>
+
+                <div id="moduleContent" class="module-content hidden"></div>
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <div id="toast" class="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
