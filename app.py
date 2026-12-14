@@ -1,4 +1,5 @@
-import json 
+import json
+import os
 import secrets
 import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -132,6 +133,50 @@ class CipherLabHandler(SimpleHTTPRequestHandler):
                     "bob_eve_secret": bob_eve_secret.hex(),
                     "secrets_match": secrets_match,
                 })
+
+            elif self.path == "/api/failure-demo":
+                mode = data.get("mode")
+                sample_key = os.urandom(32)
+                sample_msg = b"Confidential X25519 payload"
+
+                if mode == "tamper":
+                    ciphertext, nonce = encrypt_message(sample_key, sample_msg)
+                    tampered_ciphertext = bytes([ciphertext[0] ^ 1]) + ciphertext[1:]
+                    try:
+                        decrypt_message(sample_key, nonce, tampered_ciphertext)
+                    except InvalidTag as exc:
+                        self._send_json(200, {
+                            "scenario": "Data Tampering (Modified 1 Byte in Ciphertext)",
+                            "exception": type(exc).__name__,
+                            "detail": "Poly1305 authentication tag failed! Modified message was rejected before decryption."
+                        })
+
+                elif mode == "wrong_key":
+                    ciphertext, nonce = encrypt_message(sample_key, sample_msg)
+                    wrong_key = os.urandom(32)
+                    try:
+                        decrypt_message(wrong_key, nonce, ciphertext)
+                    except InvalidTag as exc:
+                        self._send_json(200, {
+                            "scenario": "Wrong Decryption Key (Key Mismatch)",
+                            "exception": type(exc).__name__,
+                            "detail": "Decryption aborted! The provided 32-byte key does not match the encryption key."
+                        })
+
+                elif mode == "invalid_input":
+                    bad_key = bytes(10)  # 10 bytes instead of required 32 bytes
+                    peer_pub = os.urandom(32)
+                    try:
+                        generate_shared_secret(bad_key, peer_pub)
+                    except (ValueError, TypeError) as exc:
+                        self._send_json(200, {
+                            "scenario": "Invalid Input (10-Byte Malformed Key)",
+                            "exception": type(exc).__name__,
+                            "detail": f"Input validation rejected the key: {exc}"
+                        })
+
+                else:
+                    self._send_json(400, {"error": "Invalid failure simulation mode."})
 
             else:
                 self._send_json(404, {"error": f"Unknown endpoint: {self.path}"})

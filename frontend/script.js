@@ -33,6 +33,7 @@ const labState = {
     decryptedText: null,
     decryptError: null,
     mitm: null,         // { eve_public_key, alice_eve_secret, bob_eve_secret, secrets_match }
+    failureDemo: null,
     step: 1
 };
 
@@ -305,6 +306,14 @@ async function runMitmSimulation() {
     if (currentSection !== "overview") renderModule(currentSection);
 }
 
+
+async function runFailureSimulation(mode) {
+    const res = await apiPost("/api/failure-demo", { mode });
+    labState.failureDemo = res;
+    showToast(`Caught ${res.exception}: ${res.scenario}`);
+    if (currentSection !== "overview") renderModule(currentSection);
+}
+
 // Navigation
 function setActiveSidebar(section) {
     sidebarLinks.forEach(item => {
@@ -359,8 +368,8 @@ function renderModule(section) {
         },
         simulation: {
             number: "07",
-            title: "MITM Simulation",
-            subtitle: "What happens when a third party interferes?",
+            title: "Attacks & Failure Modes",
+            subtitle: "Simulate active MITM interception and verify how the protocol rejects tampered data, wrong keys, and malformed inputs.",
             description: "Eve intercepts the public channel and substitutes her own public key. Without authentication, Alice and Bob establish separate secrets with Eve."
         }
     }[section];
@@ -574,6 +583,22 @@ function renderModule(section) {
                         : "KEY AGREEMENT ≠ AUTHENTICATION"}
                 </div>
             </article>
+
+            <article class="module-card full-width">
+                <span class="module-card-label">FAILURE & INTEGRITY CASES</span>
+                <h3>Tampering, Wrong Key & Invalid Input</h3>
+                <p>Trigger real backend exceptions to observe how the protocol rejects corrupted data, wrong keys, or malformed inputs.</p>
+                <div class="module-placeholder ${labState.failureDemo ? "has-error" : ""}">
+                    ${labState.failureDemo
+                        ? `SCENARIO: ${escapeHTML(labState.failureDemo.scenario)}<br>PYTHON EXCEPTION: ${escapeHTML(labState.failureDemo.exception)} ✕<br><br>${escapeHTML(labState.failureDemo.detail)}`
+                        : "SELECT A FAILURE SCENARIO BELOW TO TEST BACKEND VALIDATION"}
+                </div>
+                <div class="module-action" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+                    <button class="outline-btn" id="simTamperBtn">1. TAMPER DATA <span>✕</span></button>
+                    <button class="outline-btn" id="simWrongKeyBtn">2. WRONG KEY <span>✕</span></button>
+                    <button class="outline-btn" id="simInvalidInputBtn">3. INVALID INPUT <span>✕</span></button>
+                </div>
+            </article>
         `;
     }
 
@@ -622,8 +647,10 @@ function renderModule(section) {
     bindClick("genMsgBtn", () => generateRandomMessage());
     bindClick("decryptBtn", () => decryptCurrentMessage());
     bindClick("runMitmBtn", () => runMitmSimulation());
+    bindClick("simTamperBtn", () => runFailureSimulation("tamper"));
+    bindClick("simWrongKeyBtn", () => runFailureSimulation("wrong_key"));
+    bindClick("simInvalidInputBtn", () => runFailureSimulation("invalid_input"));
 
-    //window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 // Presentation Mode using real Python backend endpoints
