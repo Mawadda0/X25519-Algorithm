@@ -20,12 +20,50 @@ In modern secure communication, parties need a way to establish a shared encrypt
 The system executes the following end-to-end pipeline from key creation to verified message delivery:
 
 ```mermaid
-flowchart LR
-    A[1. Key Generation<br/>Alice & Bob Key Pairs] --> B[2. Key Exchange<br/>Public Channel Swap]
-    B --> C[3. Shared Secret<br/>X25519 Computation]
-    C --> D[4. Verification<br/>Constant-Time Match]
-    D --> E[5. Key Derivation<br/>HKDF-SHA256 + Random Salt]
-    E --> F[6. AEAD Messaging<br/>ChaCha20-Poly1305]
+flowchart TD
+    A(["Start"]) --> B["Generate Alice & Bob Key Pairs<br/>(32-byte X25519)"]
+    B --> C["Exchange Public Keys<br/>(Over Public Channel)"]
+    C --> D["Compute Alice & Bob Shared Secrets<br/>(X25519 Scalar Multiplication)"]
+    D --> E{"Do Shared Secrets Match?<br/>(Constant-Time Verification)"}
+
+    E -- No --> F["Stop: Key Exchange Failed"]
+    E -- Yes --> G["Generate 32-Byte Random Salt &<br/>Derive Key via HKDF-SHA256"]
+    G --> H["Alice Encrypts Message<br/>(ChaCha20-Poly1305 + 12-Byte Nonce)"]
+    H --> I["Bob Receives Ciphertext, Nonce & Tag"]
+    I --> J{"Is Poly1305 Tag Valid?"}
+
+    J -- No --> K["Reject: Tampering Detected (InvalidTag)"]
+    J -- Yes --> L["Decrypt & Display Original Plaintext"]
+    L --> M(["End"])
+```
+
+```mermaid
+flowchart TD
+    UI["frontend/<br/>Interactive Web Lab UI"]
+    APP["app.py<br/>Python HTTP Server & REST API"]
+
+    A["key_generation.py<br/>Generate Key Pairs"]
+    B["key_exchange.py<br/>Exchange Public Keys"]
+    C["shared_secret.py<br/>Compute Shared Secrets"]
+    D["x25519.py<br/>X25519 Core Implementation"]
+    E["verification.py<br/>Verify Shared Secrets"]
+    F["key_derivation.py<br/>HKDF-SHA256 Key Derivation"]
+    G["encryption.py<br/>ChaCha20-Poly1305 AEAD"]
+
+    UI <-->|"JSON / HTTP"| APP
+    APP --> A
+    APP --> B
+    APP --> C
+    APP --> E
+    APP --> F
+    APP --> G
+
+    A --> D
+    B --> C
+    C --> D
+    C --> E
+    E --> F
+    F --> G
 ```
 
 ### Pipeline Stages
@@ -45,7 +83,7 @@ flowchart LR
 
 1. **Clone the repository and activate a virtual environment:**
    ```bash
-   git clone [https://github.com/Mawadda0/X25519-Algorithm.git](https://github.com/Mawadda0/X25519-Algorithm.git)
+   git clone https://github.com/Mawadda0/X25519-Algorithm.git
    cd X25519-Algorithm
    python -m venv .venv
    source .venv/bin/activate   # On Windows: .venv\Scripts\activate
@@ -73,8 +111,9 @@ flowchart LR
 
 The cryptographic concepts and protocol standards implemented in this project are based on the following official specifications and documentation:
 
-- **RFC 7748 — Elliptic Curves for Security (X25519 Specification):**  
-  https://datatracker.ietf.org/doc/html/rfc7748
-- **RFC 5869 — HMAC-based Extract-and-Expand Key Derivation Function (HKDF):**  
-  https://datatracker.ietf.org/doc/html/rfc5869
-- **RFC 8439 — ChaCha20 and Poly1305 for IETF Protocols (AEAD):**
+- **RFC 8439 — ChaCha20 and Poly1305 for IETF Protocols (AEAD):**  
+  https://datatracker.ietf.org/doc/html/rfc8439
+- **Curve25519 Official Research & Design Paper (Daniel J. Bernstein):**  
+  https://cr.yp.to/ecdh.html
+- **Python Cryptography Library — X25519 Official Documentation:**  
+  https://cryptography.io/en/latest/hazmat/primitives/asymmetric/x25519/
