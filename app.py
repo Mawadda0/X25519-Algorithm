@@ -1,4 +1,5 @@
-import json
+import json 
+import secrets
 import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -79,13 +80,22 @@ class CipherLabHandler(SimpleHTTPRequestHandler):
                     "verified": is_match,
                 })
 
+            elif self.path == "/api/generate-salt":
+                salt = secrets.token_bytes(32)
+                self._send_json(200, {
+                    "salt": salt.hex(),
+                })
+
             elif self.path == "/api/derive-key":
                 shared_secret = bytes.fromhex(data["shared_secret"])
-                salt_bytes = data.get("salt", "").encode("utf-8")
-                info_bytes = data.get("info", "").encode("utf-8")
+                salt_hex = data.get("salt", "").strip()
+                salt_bytes = bytes.fromhex(salt_hex) if salt_hex else secrets.token_bytes(32)
+                info_bytes = b"X25519 encryption"
 
                 derived = derive_key(shared_secret, salt_bytes, info_bytes)
                 self._send_json(200, {
+                    "salt": salt_bytes.hex(),
+                    "info": info_bytes.decode("utf-8"),
                     "derived_key": derived.hex(),
                 })
 
