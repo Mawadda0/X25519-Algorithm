@@ -192,8 +192,10 @@ class CipherLabHandler(SimpleHTTPRequestHandler):
 
 
 def main():
-    host = "127.0.0.1"
-    port = 8000
+def main():
+    host = "0.0.0.0"
+    port = int(os.environ.get("PORT", 8000))
+
     server = ThreadingHTTPServer((host, port), CipherLabHandler)
     print(f"CIPHER X25519 Lab running at http://{host}:{port}")
     try:
